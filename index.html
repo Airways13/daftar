@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Smart Savdo va Qarz Daftari</title>
+<style>
+:root{
+  --bg:#060b16;--card:#10192c;--card2:#17233c;--brd:#233554;--txt:#f8fafc;--mut:#94a3b8;
+  --pri:#3b82f6;--grn:#10b981;--red:#ef4444;--org:#f59e0b;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(circle at top,#111f3d 0%,#060b16 70%);color:var(--txt);padding-bottom:96px;min-height:100vh}
+.box{max-width:540px;margin:0 auto;padding:14px}
+
+@keyframes pulseGlow{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:0.85}}
+@keyframes floatIcon{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.anim-pulse{animation:pulseGlow 2.4s infinite ease-in-out;display:inline-flex}
+.anim-float{animation:floatIcon 2.8s infinite ease-in-out;display:inline-flex}
+.fade-in{animation:slideUp 0.25s ease-out}
+
+.card{
+  background:linear-gradient(180deg,rgba(23,35,60,0.88) 0%,rgba(16,25,44,0.96) 100%);
+  border-radius:18px;padding:16px;margin-bottom:14px;border:1px solid var(--brd);
+  box-shadow:0 8px 26px rgba(0,0,0,0.38);backdrop-filter:blur(10px)
+}
+h2,h3{margin-bottom:12px;font-size:16px;font-weight:700;color:#f1f5f9;display:flex;align-items:center;gap:8px}
+input,select,button{
+  width:100%;padding:13px 14px;margin-bottom:10px;border-radius:12px;
+  border:1px solid var(--brd);background:#081020;color:#fff;font-size:14px;transition:0.2s
+}
+input:focus,select:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(59,130,246,0.22)}
+button{
+  background:linear-gradient(135deg,#3b82f6 0%,#2563eb 100%);border:none;font-weight:700;
+  cursor:pointer;box-shadow:0 4px 14px rgba(37,99,235,0.32)
+}
+button:active{transform:scale(0.98)}
+.btn-g{background:linear-gradient(135deg,#10b981 0%,#059669 100%);box-shadow:0 4px 14px rgba(16,185,129,0.32)}
+.btn-r{background:linear-gradient(135deg,#ef4444 0%,#dc2626 100%);box-shadow:0 4px 14px rgba(239,68,68,0.32)}
+.btn-o{background:linear-gradient(135deg,#f59e0b 0%,#d97706 100%);color:#0f172a;box-shadow:0 4px 14px rgba(245,158,11,0.32)}
+
+.hdr{
+  display:flex;justify-content:space-between;align-items:center;
+  background:linear-gradient(135deg,#162440 0%,#0e182b 100%);
+  padding:12px 14px;border-radius:16px;margin-bottom:14px;border:1px solid var(--brd);
+  box-shadow:0 6px 20px rgba(0,0,0,0.35)
+}
+.year-badge{
+  display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700;
+  background:rgba(245,158,11,0.18);color:#fbbf24;border:1px solid rgba(245,158,11,0.35);margin-left:6px
+}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.grid3{display:grid;grid-template-columns:1.2fr 1fr;gap:8px;margin-bottom:0}
+.stat{
+  background:linear-gradient(145deg,#172642 0%,#0f1a2e 100%);
+  padding:14px;border-radius:16px;border:1px solid var(--brd);position:relative;overflow:hidden
+}
+.stat-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.stat small{color:var(--mut);font-size:12px;font-weight:600}
+.stat b{font-size:16px;letter-spacing:0.2px}
+
+.seg-tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;background:#070e1c;padding:5px;border-radius:14px;margin-bottom:14px;border:1px solid var(--brd)}
+.seg-btn{margin:0;padding:10px 4px;border-radius:10px;background:transparent;color:var(--mut);font-size:12px;font-weight:700;box-shadow:none;display:flex;align-items:center;justify-content:center;gap:4px}
+.seg-btn.act{background:linear-gradient(135deg,#10b981 0%,#059669 100%);color:#fff;box-shadow:0 3px 10px rgba(16,185,129,0.35)}
+
+.pay-dir{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.dir-btn{margin:0;padding:10px;border-radius:10px;background:#070e1c;border:1px solid var(--brd);color:var(--mut);font-size:12px;box-shadow:none}
+.dir-btn.act-in{background:rgba(16,185,129,0.2);border-color:#10b981;color:#34d399}
+.dir-btn.act-out{background:rgba(239,68,68,0.2);border-color:#ef4444;color:#f87171}
+
+.item{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--brd);font-size:14px}
+.item:last-child{border-bottom:none}
+.badge{padding:3px 8px;border-radius:6px;font-size:11px;background:rgba(59,130,246,0.2);color:#60a5fa;font-weight:700}
+
+.folder-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.folder-pill{width:auto;margin:0;padding:8px 14px;border-radius:20px;background:#070e1c;border:1px solid var(--brd);color:#cbd5e1;font-size:13px;font-weight:600;box-shadow:none}
+.folder-pill.act{background:linear-gradient(135deg,#3b82f6 0%,#2563eb 100%);border-color:#3b82f6;color:#fff}
+
+.nav{
+  position:fixed;bottom:0;left:0;right:0;background:rgba(13,22,38,0.96);backdrop-filter:blur(12px);
+  display:flex;border-top:1px solid var(--brd);z-index:99;padding:6px 0
+}
+.nav button{
+  background:none;border-radius:0;margin:0;padding:6px 2px;font-size:12px;color:var(--mut);
+  width:20%;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:600;box-shadow:none
+}
+.nav button.act{color:#60a5fa}
+.nav button.act .nav-ico{transform:translateY(-2px) scale(1.12)}
+.nav-ico{font-size:20px;line-height:1;transition:0.2s}
+.hide{display:none!important}
+.g{color:#10b981}.r{color:#ef4444}
+</style>
+</head>
+<body>
+<div class="box">
+  <!-- LOGIN -->
+  <div id="scr-login" style="margin-top:10vh" class="fade-in">
+    <div class="card">
+      <div style="text-align:right;margin-bottom:10px">
+        <button type="button" onclick="setLang('uz')" id="btn-uz" style="width:auto;padding:6px 14px;font-size:13px">UZ</button>
+        <button type="button" onclick="setLang('ru')" id="btn-ru" style="width:auto;padding:6px 14px;font-size:13px;background:#1e293b;box-shadow:none">RU</button>
+      </div>
+      <h2 style="justify-content:center;font-size:22px;margin-bottom:6px">
+        <span class="anim-float">&#128272;</span> <span data-k="login_title">Tizimga kirish</span>
+      </h2>
+      <p style="text-align:center;color:var(--mut);font-size:12px;margin-bottom:16px" data-k="login_sub">Savdo, Tovar va Qarz Nazorati (01.01 - 31.12)</p>
+      <input id="inp-log" data-p="login_ph" placeholder="Loginingiz">
+      <input id="inp-pas" type="password" data-p="pass_ph" placeholder="Parolingiz">
+      <button type="button" onclick="doLogin()" data-k="login_btn">Kirish</button>
+      <div id="err" style="text-align:center;font-size:13px;margin-top:8px;color:#10b981">&#9679; Tayyor</div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="scr-app" class="hide fade-in">
+    <div class="hdr">
+      <div>
+        <div style="display:flex;align-items:center">
+          <span id="u-name" style="font-weight:700;font-size:15px"></span>
+          <span class="year-badge" id="cur-year-badge">2026</span>
+        </div>
+        <div id="u-role" class="g" style="font-size:12px;font-weight:600;margin-top:2px"></div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <select id="sel-comp" style="width:auto;margin:0;padding:8px 10px;font-size:13px;font-weight:600" onchange="loadAll()"></select>
+        <button type="button" onclick="toggleLang()" id="lang-btn" style="width:auto;margin:0;padding:8px 12px;font-size:13px;background:#1e293b;box-shadow:none">UZ</button>
+      </div>
+    </div>
+
+    <!-- 1. ASOSIY -->
+    <div id="t-stat">
+      <div class="grid2">
+        <div class="stat">
+          <div class="stat-top"><small data-k="rec_debt">Buyurtmachilar qarzi</small><span class="anim-pulse">&#128200;</span></div>
+          <b class="g" id="st-rec">0</b>
+        </div>
+        <div class="stat">
+          <div class="stat-top"><small data-k="pay_debt">Ta'minotchilardan qarz</small><span class="anim-pulse">&#128201;</span></div>
+          <b class="r" id="st-pay">0</b>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><span class="anim-float">&#128214;</span> <span data-k="recent_logs">Oxirgi harakatlar (Kim oldi / Kim olib keldi)</span></h3>
+        <div id="logs"></div>
+      </div>
+    </div>
+
+    <!-- 2. YOZISH -->
+    <div id="t-op" class="hide">
+      <div class="card">
+        <div class="seg-tabs">
+          <button type="button" class="seg-btn act" id="seg-in" onclick="setOpMode('purchase')"><span>&#128229;</span><span data-k="cat_in">Olib kelindi</span></button>
+          <button type="button" class="seg-btn" id="seg-out" onclick="setOpMode('sale')"><span>&#128228;</span><span data-k="cat_out">Berildi</span></button>
+          <button type="button" class="seg-btn" id="seg-pay" onclick="setOpMode('payment')"><span>&#128176;</span><span data-k="cat_pay">Pul to'lov</span></button>
+        </div>
+
+        <div id="pay-dir-box" class="pay-dir hide">
+          <button type="button" class="dir-btn act-in" id="dir-in" onclick="setPayDir('debt_in')" data-k="dir_in">&#128181; Pul oldik</button>
+          <button type="button" class="dir-btn" id="dir-out" onclick="setPayDir('debt_out')" data-k="dir_out">&#128184; Pul berdik</button>
+        </div>
+
+        <select id="op-cont"></select>
+
+        <div id="goods-box">
+          <input id="op-item-name" data-p="item_ph" placeholder="Tovar nomi">
+          <div class="grid3">
+            <input id="op-qty" type="number" step="any" data-p="qty_ph" placeholder="Miqdori (soni)" oninput="calcAll()">
+            <input id="op-unit" list="unit-options" data-p="unit_ph" placeholder="Birlik (kg, kv/m...)">
+            <datalist id="unit-options">
+              <option value="dona">
+              <option value="kg">
+              <option value="litr">
+              <option value="qop">
+              <option value="metr">
+              <option value="kv/m">
+              <option value="kub/m">
+              <option value="tonna">
+              <option value="pachka">
+              <option value="rulon">
+              <option value="komplekt">
+              <option value="banka">
+              <option value="yashik">
+              <option value="шт">
+              <option value="кг">
+              <option value="л">
+              <option value="меш">
+              <option value="м">
+              <option value="кв/м">
+              <option value="куб/м">
+              <option value="тонна">
+            </datalist>
+          </div>
+          <input id="op-unit-cost" type="number" data-p="cost_ph" placeholder="1 birlik narxi" oninput="calcAll()">
+        </div>
+
+        <input id="op-tot" type="number" data-p="tot_ph" placeholder="Jami summa" style="font-weight:700;color:#34d399">
+
+        <!-- To'lov turi (Pul to'lov bo'limida "Qarzga" avtomatik yashiriladi) -->
+        <select id="op-paymethod" onchange="onPayMethodChange()"></select>
+
+        <input id="op-paid" type="number" class="hide" data-p="paid_ph" placeholder="Hozir to'langan summa (qolgani qarz)">
+        <input id="op-firm-note" data-p="firm_ph" placeholder="Qaysi firmadan / Izoh">
+        <button type="button" class="btn-g" onclick="saveTx()" data-k="save_btn">&#9989; Saqlash</button>
+      </div>
+    </div>
+
+    <!-- 3. ODAMLAR -->
+    <div id="t-debt" class="hide">
+      <div class="card">
+        <h3><span class="anim-float">&#10133;</span> <span data-k="add_cont">Buyurtmachi yoki Ta'minotchi qo'shish</span></h3>
+        <select id="c-type">
+          <option value="customer" data-k="opt_cust">&#128100; Buyurtmachi (Zakazchik - bizdan oluvchi)</option>
+          <option value="supplier" data-k="opt_supp">&#127978; Ta'minotchi (Magazin - bizga beruvchi)</option>
+        </select>
+        <input id="c-name" data-p="cname_ph" placeholder="Ismi yoki Firma nomi">
+        <input id="c-tel" data-p="ctel_ph" placeholder="Telefon raqami">
+        <button type="button" onclick="addCont()" data-k="add_btn">Ro'yxatga qo'shish</button>
+      </div>
+      <div class="card"><h3 class="g" data-k="cust_list_title">&#128994; Buyurtmachilar (Zakazchiklar)</h3><div id="list-cust"></div></div>
+      <div class="card"><h3 class="r" data-k="supp_list_title">&#128308; Ta'minotchilar (Magazinlar)</h3><div id="list-supp"></div></div>
+    </div>
+
+    <!-- 4. TARIX -->
+    <div id="t-stock" class="hide">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h3 style="margin:0"><span class="anim-float">&#128197;</span> <span data-k="supp_history">Barcha harakatlar</span></h3>
+          <select id="filter-year" style="width:auto;margin:0;padding:6px 10px;font-size:12px" onchange="renderHistory()">
+            <option value="2026">2026 (01.01 - 31.12)</option>
+            <option value="2027">2027 (01.01 - 31.12)</option>
+            <option value="ALL">Barchasi / Все</option>
+          </select>
+        </div>
+        <input id="search-tx" data-p="search_ph" placeholder="Qidirish (ism, tovar, xodim)..." oninput="renderHistory()">
+        <div id="list-purchases"></div>
+      </div>
+    </div>
+
+    <!-- 5. BOSHQARUV -->
+    <div id="t-adm" class="hide">
+      <div class="card">
+        <h3><span class="anim-float">&#128193;</span> <span data-k="docs_title">Hujjatlar va Papkalar</span></h3>
+
+        <div id="folder-create-box" style="display:flex;gap:6px;margin-bottom:10px">
+          <input id="new-folder-name" data-p="folder_ph" placeholder="Yangi papka nomi yozing..." style="margin:0">
+          <button type="button" onclick="createFolder()" style="width:auto;margin:0;padding:0 16px">&#10133;</button>
+        </div>
+
+        <div id="folder-pills" class="folder-grid"></div>
+
+        <div id="docs-upload-box" style="border-top:1px solid var(--brd);padding-top:10px;margin-top:6px">
+          <input id="doc-title" data-p="doctitle_ph" placeholder="Hujjat nomini yozing...">
+          <input type="file" id="doc-file" style="padding:8px">
+          <button type="button" class="btn-o" onclick="uploadDoc()" data-k="upload_btn">&#128228; Hujjatni saqlash</button>
+        </div>
+
+        <div id="docs-list" style="margin-top:10px"></div>
+      </div>
+
+      <div id="adm-box">
+        <div class="card">
+          <h3 data-k="add_comp">&#127970; O'z firmamizni qo'shish</h3>
+          <input id="f-name" data-p="fname_ph" placeholder="Firma nomi"><button type="button" onclick="addComp()" data-k="add_btn">Qo'shish</button>
+        </div>
+        <div class="card">
+          <h3 data-k="add_user">&#128101; Xodimga login-parol va lavozim berish</h3>
+          <input id="u-fn" data-p="ufn_ph" placeholder="Xodim ismi"><input id="u-lg" placeholder="Login"><input id="u-ps" placeholder="Parol">
+          <select id="u-rl">
+            <option value="admin">&#128081; Boshliq (Admin)</option>
+            <option value="accountant">&#128188; Bugalter</option>
+            <option value="seller">&#128722; Ish yurituvchi</option>
+            <option value="helper">&#129309; Yordamchi</option>
+          </select>
+          <div id="chk-comp" style="margin-bottom:10px;font-size:14px"></div>
+          <button type="button" onclick="addUsr()" data-k="save_btn">&#9989; Saqlash</button>
+        </div>
+        <div class="card"><h3 data-k="staff_list">&#128203; Xodimlar ro'yxati</h3><div id="list-usr"></div></div>
+      </div>
+
+      <div class="card">
+        <h3 data-k="backup_title">&#128190; Yillik Zaxira nusxa (Excel/CSV)</h3>
+        <button type="button" class="btn-g" onclick="exportCSV()" data-k="backup_btn">&#128229; Daftarni yuklab olish (CSV)</button>
+        <button type="button" class="btn-r" onclick="logout()" data-k="logout_btn">&#128682; Tizimdan chiqish</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 5 TA PASTKI MENYU -->
+<div id="nav" class="nav hide">
+  <button type="button" class="act" onclick="showTab('stat', this)"><span class="nav-ico">&#128202;</span><span data-k="m_stat">Asosiy</span></button>
+  <button type="button" onclick="showTab('op', this)"><span class="nav-ico">&#9997;&#65039;</span><span data-k="m_op">Yozish</span></button>
+  <button type="button" onclick="showTab('debt', this)"><span class="nav-ico">&#128101;</span><span data-k="m_debt">Odamlar</span></button>
+  <button type="button" onclick="showTab('stock', this)"><span class="nav-ico">&#128197;</span><span data-k="m_stock">Tarix</span></button>
+  <button type="button" onclick="showTab('adm', this)"><span class="nav-ico">&#9881;&#65039;</span><span data-k="m_adm">Boshqaruv</span></button>
+</div>
+
+<script>
+var SB_URL = 'https://xckyrtwshftsbloytjfx.supabase.co';
+var SB_KEY = 'sb_publishable_ebI6RAj9d4r3r-kIVg-MEw_Mh2RjFS9';
+var usr = null, conts = [], allTxs = [], allDocs = [], lang = 'uz';
+var opMode = 'purchase';
+var payDir = 'debt_in';
+var activeFolder = 'ALL';
+var customFolders = [];
+
+var T = {
+  uz: {
+    login_title: 'Tizimga kirish', login_sub: 'Savdo, Tovar va Qarz Nazorati (01.01 - 31.12)',
+    login_ph: 'Loginingiz', pass_ph: 'Parolingiz', login_btn: 'Kirish',
+    rec_debt: 'Buyurtmachilar qarzi', pay_debt: 'Ta\'minotchilardan qarz',
+    recent_logs: 'Oxirgi harakatlar (Kim oldi / Kim olib keldi)',
+    cat_in: 'Olib kelindi', cat_out: 'Berildi', cat_pay: 'Pul to\'lov',
+    dir_in: 'Pul oldik', dir_out: 'Pul berdik',
+    item_ph: 'Tovar nomi', qty_ph: 'Miqdori (soni)', unit_ph: 'Birlik (kg, kv/m...)', cost_ph: '1 birlik narxi',
+    tot_ph: 'Jami summa', paid_ph: 'Hozir to\'langan summa (qolgani qarz)',
+    firm_ph: 'Qaysi firmadan / Izoh', save_btn: 'Saqlash',
+    add_cont: 'Buyurtmachi yoki Ta\'minotchi qo\'shish',
+    opt_cust: 'Buyurtmachi (Zakazchik - bizdan oluvchi)',
+    opt_supp: 'Ta\'minotchi (Magazin - bizga beruvchi)',
+    cname_ph: 'Ismi yoki Firma nomi', ctel_ph: 'Telefon raqami', add_btn: 'Ro\'yxatga qo\'shish',
+    cust_list_title: 'Buyurtmachilar (Zakazchiklar)', supp_list_title: 'Ta\'minotchilar (Magazinlar)',
+    supp_history: 'Barcha harakatlar', search_ph: 'Qidirish (ism, tovar, xodim)...',
+    docs_title: 'Hujjatlar va Papkalar', folder_ph: 'Yangi papka nomi yozing...',
+    doctitle_ph: 'Hujjat nomini yozing...', upload_btn: 'Hujjatni saqlash',
+    add_comp: 'O\'z firmamizni qo\'shish', fname_ph: 'Firma nomi',
+    add_user: 'Xodimga login-parol va lavozim berish', ufn_ph: 'Xodim ismi',
+    staff_list: 'Xodimlar ro\'yxati', backup_title: 'Yillik Zaxira nusxa (Excel/CSV)',
+    backup_btn: 'Daftarni yuklab olish (CSV)', logout_btn: 'Tizimdan chiqish',
+    m_stat: 'Asosiy', m_op: 'Yozish', m_debt: 'Odamlar', m_stock: 'Tarix', m_adm: 'Boshqaruv'
+  },
+  ru: {
+    login_title: 'Вход в систему', login_sub: 'Контроль товаров и долгов (01.01 - 31.12)',
+    login_ph: 'Ваш логин', pass_ph: 'Ваш пароль', login_btn: 'Войти',
+    rec_debt: 'Долги заказчиков', pay_debt: 'Наш долг магазинам',
+    recent_logs: 'Последние действия (Кто взял / Кто привез)',
+    cat_in: 'Привезли', cat_out: 'Выдали', cat_pay: 'Оплата',
+    dir_in: 'Получили деньги', dir_out: 'Оплатили деньги',
+    item_ph: 'Название товара', qty_ph: 'Количество', unit_ph: 'Ед. изм (кг, кв/м...)', cost_ph: 'Цена за 1 ед.',
+    tot_ph: 'Общая сумма', paid_ph: 'Оплачено сейчас (остаток в долг)',
+    firm_ph: 'С какой фирмы / Примечание', save_btn: 'Сохранить',
+    add_cont: 'Добавить Заказчика или Поставщика',
+    opt_cust: 'Заказчик (Берет у нас)',
+    opt_supp: 'Поставщик (Магазин - дает нам)',
+    cname_ph: 'Имя или название фирмы', ctel_ph: 'Номер телефона', add_btn: 'Добавить в список',
+    cust_list_title: 'Заказчики (Buyurtmachilar)', supp_list_title: 'Поставщики (Магазины)',
+    supp_history: 'Все операции', search_ph: 'Поиск (имя, товар, сотрудник)...',
+    docs_title: 'Документы и Папки', folder_ph: 'Введите название новой папки...',
+    doctitle_ph: 'Введите название документа...', upload_btn: 'Сохранить документ',
+    add_comp: 'Добавить нашу фирму', fname_ph: 'Название фирмы',
+    add_user: 'Выдать логин-пароль и должность', ufn_ph: 'Имя сотрудника',
+    staff_list: 'Список сотрудников', backup_title: 'Годовая резервная копия (CSV)',
+    backup_btn: 'Скачать тетрадь (CSV)', logout_btn: 'Выйти из системы',
+    m_stat: 'Главная', m_op: 'Записать', m_debt: 'Люди', m_stock: 'История', m_adm: 'Управление'
+  }
+};
+
+function $(id){ return document.getElementById(id); }
+function cid(){ return parseInt($('sel-comp').value); }
+function cname(){
+  var s = $('sel-comp');
+  if(s.selectedIndex < 0) return '';
+  var txt = s.options[s.selectedIndex].text;
+  var idx = txt.indexOf(' ');
+  return idx > -1 ? txt.substring(idx + 1) : txt;
+}
+function fmt(n){ return Number(n||0).toLocaleString('ru-RU') + (lang==='uz' ? " so'm" : " сум"); }
+
+function formatFullDate(iso){
+  var d = new Date(iso);
+  var monthsUz = ['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'];
+  var monthsRu = ['Января','Февраля','Марта','Апреля','Мая','Июня','Июля','Августа','Сентября','Октября','Ноября','Декабря'];
+  var day = d.getDate();
+  var mon = lang==='uz' ? monthsUz[d.getMonth()] : monthsRu[d.getMonth()];
+  var yr = d.getFullYear();
+  var hh = ('0'+d.getHours()).slice(-2);
+  var mm = ('0'+d.getMinutes()).slice(-2);
+  return day + '-' + mon + ' ' + yr + ', ' + hh + ':' + mm;
+}
+
+function setLang(l){
+  lang = l;
+  $('lang-btn').innerText = l.toUpperCase();
+  $('btn-uz').style.background = l==='uz' ? '#3b82f6' : '#1e293b';
+  $('btn-ru').style.background = l==='ru' ? '#3b82f6' : '#1e293b';
+  document.querySelectorAll('[data-k]').forEach(function(el){
+    var k = el.getAttribute('data-k');
+    if(T[l][k]) el.innerHTML = T[l][k];
+  });
+  document.querySelectorAll('[data-p]').forEach(function(el){
+    var k = el.getAttribute('data-p');
+    if(T[l][k]) el.placeholder = T[l][k];
+  });
+  if(usr){ updateOpUI(); renderFolders(); renderHistory(); }
+}
+function toggleLang(){ setLang(lang==='uz'?'ru':'uz'); loadAll(); }
+
+function setOpMode(m){
+  opMode = m;
+  $('seg-in').classList.toggle('act', m==='purchase');
+  $('seg-out').classList.toggle('act', m==='sale');
+  $('seg-pay').classList.toggle('act', m==='payment');
+  updateOpUI();
+}
+
+function setPayDir(d){
+  payDir = d;
+  $('dir-in').className = 'dir-btn' + (d==='debt_in' ? ' act-in' : '');
+  $('dir-out').className = 'dir-btn' + (d==='debt_out' ? ' act-out' : '');
+  updateOpUI();
+}
+
+function renderPayMethods(){
+  var isPay = (opMode === 'payment');
+  var opts = [];
+  if(!isPay){
+    opts.push('<option value="Qarzga">' + (lang==='uz' ? '&#128210; Qarzga (To\'liq qarzga yozish)' : '&#128210; В долг (Полностью в долг)') + '</option>');
+  }
+  opts.push('<option value="Naqd">' + (lang==='uz' ? '&#128181; Naqd pul' : '&#128181; Наличные') + '</option>');
+  opts.push('<option value="Plastik">' + (lang==='uz' ? '&#128179; Plastik karta' : '&#128179; Пластиковая карта') + '</option>');
+  opts.push('<option value="Perechisleniye">' + (lang==='uz' ? '&#127974; Perechisleniye (Firmadan pul o\'tdi)' : '&#127974; Перечисление (с фирмы)') + '</option>');
+  $('op-paymethod').innerHTML = opts.join('');
+}
+
+function onPayMethodChange(){
+  var pm = $('op-paymethod').value;
+  var isPay = (opMode === 'payment');
+  if(isPay || pm === 'Qarzga'){
+    $('op-paid').classList.add('hide');
+  } else {
+    $('op-paid').classList.remove('hide');
+  }
+}
+
+function calcAll(){
+  if(opMode === 'payment') return;
+  var qty = parseFloat($('op-qty').value) || 0;
+  var cost = parseFloat($('op-unit-cost').value) || 0;
+  if(qty > 0 && cost > 0){
+    $('op-tot').value = qty * cost;
+  }
+}
+
+function updateOpUI(){
+  var isPay = (opMode === 'payment');
+  $('pay-dir-box').classList.toggle('hide', !isPay);
+  $('goods-box').classList.toggle('hide', isPay);
+  renderPayMethods();
+  onPayMethodChange();
+
+  if(isPay){
+    $('op-tot').placeholder = lang==='uz' ? 'To\'lov summasi' : 'Сумма оплаты';
+  } else {
+    $('op-tot').placeholder = lang==='uz' ? 'Jami summa' : 'Общая сумма';
+  }
+
+  var actualType = isPay ? payDir : opMode;
+  var target = (actualType === 'sale' || actualType === 'debt_in') ? 'customer' : 'supplier';
+  var ph = target==='customer'
+    ? (lang==='uz' ? '-- Buyurtmachi (Zakazchik) tanlang --' : '-- Выберите Заказчика --')
+    : (lang==='uz' ? '-- Ta\'minotchi (Magazin) tanlang --' : '-- Выберите Магазин / Поставщика --');
+
+  $('op-cont').innerHTML = '<option value="">'+ph+'</option>' + conts.filter(function(x){ return x.type===target; }).map(function(x){
+    return '<option value="'+x.id+'">'+x.name+' ('+fmt(x.balance)+')</option>';
+  }).join('');
+}
+
+function sbFetch(path, method, body){
+  var opts = {
+    method: method || 'GET',
+    headers: {
+      'apikey': SB_KEY,
+      'Authorization': 'Bearer ' + SB_KEY,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    }
+  };
+  if(body) opts.body = JSON.stringify(body);
+  return fetch(SB_URL + '/rest/v1/' + path, opts).then(function(res){
+    return res.text().then(function(txt){
+      var data = txt ? JSON.parse(txt) : null;
+      if(!res.ok) throw new Error((data && data.message) || txt || ('HTTP ' + res.status));
+      return data;
+    });
+  });
+}
+
+function doLogin(){
+  $('err').style.color = '#f59e0b';
+  $('err').innerText = '...';
+  var l = $('inp-log').value.trim().toLowerCase();
+  var p = $('inp-pas').value.trim();
+  if(!l || !p){ $('err').style.color = '#ef4444'; $('err').innerText = 'Login / Parol?'; return; }
+  sbFetch('users?login=eq.' + encodeURIComponent(l) + '&password=eq.' + encodeURIComponent(p))
+    .then(function(rows){
+      if(!rows || rows.length === 0){ $('err').style.color = '#ef4444'; $('err').innerText = 'Login/Parol xato!'; return; }
+      usr = rows[0];
+      localStorage.setItem('u', JSON.stringify(usr));
+      $('err').innerText = '';
+      startApp();
+    })
+    .catch(function(e){ $('err').style.color = '#ef4444'; $('err').innerText = e.message; });
+}
+
+function logout(){ localStorage.clear(); location.reload(); }
+
+function startApp(){
+  $('scr-login').classList.add('hide');
+  $('scr-app').classList.remove('hide');
+  $('nav').classList.remove('hide');
+  $('u-name').innerText = usr.full_name;
+  $('cur-year-badge').innerText = new Date().getFullYear();
+  var roleMap = {admin:'&#128081; Boshliq', accountant:'&#128188; Bugalter', seller:'&#128722; Ish yurituvchi', helper:'&#129309; Yordamchi', staff:'&#128100; Xodim'};
+  $('u-role').innerHTML = roleMap[usr.role] || usr.role;
+  if(usr.role !== 'admin') $('adm-box').classList.add('hide');
+  if(usr.role === 'seller' || usr.role === 'helper'){
+    $('docs-upload-box').classList.add('hide');
+    $('folder-create-box').classList.add('hide');
+  }
+
+  sbFetch('companies?order=id.asc').then(function(comps){
+    comps = comps || [];
+    var list = usr.role==='admin' ? comps : comps.filter(function(c){ return usr.allowed_companies && usr.allowed_companies.indexOf(c.id) !== -1; });
+    $('sel-comp').innerHTML = list.map(function(c){ return '<option value="'+c.id+'">&#127970; '+c.name+'</option>'; }).join('');
+    $('chk-comp').innerHTML = comps.map(function(c){ return '<label style="display:block;margin-bottom:5px"><input type="checkbox" class="cc" value="'+c.id+'" style="width:auto" checked> '+c.name+'</label>'; }).join('');
+    if(list.length) loadAll();
+  });
+}
+
+function loadAll(){
+  var cId = cid();
+  sbFetch('contacts?company_id=eq.'+cId+'&order=name.asc').then(function(data){
+    conts = data || [];
+    var cust = conts.filter(function(x){ return x.type==='customer'; });
+    var supp = conts.filter(function(x){ return x.type==='supplier'; });
+    var rec = 0, pay = 0;
+    cust.forEach(function(x){ rec += Number(x.balance); });
+    supp.forEach(function(x){ pay += Number(x.balance); });
+    $('st-rec').innerText = fmt(rec);
+    $('st-pay').innerText = fmt(pay);
+    $('list-cust').innerHTML = cust.map(function(x){
+      return '<div class="item"><div><b>'+x.name+'</b><br><small style="color:#94a3b8">'+(x.phone||'')+'</small></div><b class="g">'+fmt(x.balance)+'</b></div>';
+    }).join('') || '<small style="color:#94a3b8">--</small>';
+    $('list-supp').innerHTML = supp.map(function(x){
+      return '<div class="item"><div><b>'+x.name+'</b><br><small style="color:#94a3b8">'+(x.phone||'')+'</small></div><b class="r">'+fmt(x.balance)+'</b></div>';
+    }).join('') || '<small style="color:#94a3b8">--</small>';
+    updateOpUI();
+  });
+
+  sbFetch('transactions?select=*,users(full_name),contacts(name)&company_id=eq.'+cId+'&order=created_at.desc&limit=250').then(function(data){
+    allTxs = data || [];
+
+    var actMap = {
+      sale: lang==='uz'?'&#128228; Berildi':'&#128228; Выдано',
+      debt_in: lang==='uz'?'&#128181; Pul oldik':'&#128181; Получили',
+      purchase: lang==='uz'?'&#128229; Olib kelindi':'&#128229; Привезли',
+      debt_out: lang==='uz'?'&#128184; Pul berdik':'&#128184; Оплатили'
+    };
+
+    $('logs').innerHTML = allTxs.slice(0,30).map(function(x){
+      var dt = formatFullDate(x.created_at);
+      return '<div class="item" style="flex-direction:column">' +
+        '<div style="display:flex;justify-content:space-between;width:100%">' +
+          '<b>'+(actMap[x.action_type]||x.action_type)+' &rarr; '+(x.contacts?x.contacts.name:'')+'</b>' +
+          '<span class="badge">&#9997; '+(x.users?x.users.full_name:'')+'</span>' +
+        '</div>' +
+        '<div style="margin-top:4px;font-size:13px;color:#e2e8f0">'+(x.note||'')+'</div>' +
+        '<div style="margin-top:5px;font-size:12px;color:#94a3b8;width:100%;display:flex;justify-content:space-between;align-items:center">' +
+          '<span>Jami: <b>'+fmt(x.total_amount)+'</b></span>' +
+          '<span>&#128197; '+dt+'</span>' +
+        '</div></div>';
+    }).join('') || '<small style="color:#94a3b8">--</small>';
+
+    renderHistory();
+  });
+
+  sbFetch('company_docs?company_id=eq.'+cId+'&order=created_at.desc').then(function(docs){
+    allDocs = docs || [];
+    renderFolders();
+  });
+
+  if(usr.role==='admin'){
+    sbFetch('users?order=id.asc').then(function(u){
+      $('list-usr').innerHTML = (u||[]).map(function(x){ return '<div class="item"><div><b>'+x.full_name+'</b> <small class="badge">'+x.role+'</small></div><span>'+x.login+' / '+x.password+'</span></div>'; }).join('');
+    });
+  }
+}
+
+function renderHistory(){
+  var yr = $('filter-year').value;
+  var q = ($('search-tx').value || '').trim().toLowerCase();
+  var actMap = {
+    sale: lang==='uz'?'&#128228; Berildi':'&#128228; Выдано',
+    debt_in: lang==='uz'?'&#128181; Pul oldik':'&#128181; Получили',
+    purchase: lang==='uz'?'&#128229; Olib kelindi':'&#128229; Привезли',
+    debt_out: lang==='uz'?'&#128184; Pul berdik':'&#128184; Оплатили'
+  };
+
+  var filtered = allTxs.filter(function(x){
+    if(yr !== 'ALL' && x.created_at.indexOf(yr) !== 0) return false;
+    if(q){
+      var hay = ((x.contacts?x.contacts.name:'') + ' ' + (x.note||'') + ' ' + (x.users?x.users.full_name:'')).toLowerCase();
+      if(hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+
+  $('list-purchases').innerHTML = filtered.map(function(x){
+    var dt = formatFullDate(x.created_at);
+    return '<div class="item" style="flex-direction:column">' +
+      '<div style="display:flex;justify-content:space-between;width:100%">' +
+        '<b>'+(x.contacts?x.contacts.name:'')+' <small style="color:#60a5fa">('+(actMap[x.action_type]||'')+')</small></b>' +
+        '<span class="badge">&#9997; '+(x.users?x.users.full_name:'')+'</span>' +
+      '</div>' +
+      '<div style="margin-top:4px;font-size:13px;color:#cbd5e1">'+(x.note||'')+'</div>' +
+      '<div style="margin-top:5px;font-size:12px;color:#94a3b8;width:100%;display:flex;justify-content:space-between">' +
+        '<span>Summa: <b>'+fmt(x.total_amount)+'</b></span>' +
+        '<span>&#128197; '+dt+'</span>' +
+      '</div>' +
+    '</div>';
+  }).join('') || '<small style="color:#94a3b8">--</small>';
+}
+
+function getFolderTag(title){
+  if(title && title.charAt(0) === '['){
+    var end = title.indexOf(']');
+    if(end > 1) return title.substring(1, end);
+  }
+  return '';
+}
+
+function stripFolderTag(title){
+  if(title && title.charAt(0) === '['){
+    var end = title.indexOf(']');
+    if(end > 1) return title.substring(end + 1).trim();
+  }
+  return title || '';
+}
+
+function renderFolders(){
+  var folders = [];
+  customFolders.forEach(function(f){ if(folders.indexOf(f) === -1) folders.push(f); });
+  allDocs.forEach(function(d){
+    var tag = getFolderTag(d.title);
+    if(tag && folders.indexOf(tag) === -1) folders.push(tag);
+  });
+
+  var allLbl = lang==='uz' ? 'Barchasi (' + allDocs.length + ')' : 'Все (' + allDocs.length + ')';
+  var pillsHtml = '<button type="button" class="folder-pill'+(activeFolder==='ALL'?' act':'')+'" onclick="selectFolder(\'ALL\')">&#128194; '+allLbl+'</button>';
+  pillsHtml += folders.map(function(f){
+    return '<button type="button" class="folder-pill'+(f===activeFolder?' act':'')+'" onclick="selectFolder(\''+f+'\')">&#128193; '+f+'</button>';
+  }).join('');
+  $('folder-pills').innerHTML = pillsHtml;
+
+  var filtered = allDocs.filter(function(d){
+    if(activeFolder === 'ALL') return true;
+    return getFolderTag(d.title) === activeFolder;
+  });
+
+  $('docs-list').innerHTML = filtered.map(function(x){
+    var cleanName = stripFolderTag(x.title);
+    var tag = getFolderTag(x.title) || (lang==='uz'?'Umumiy':'Общая');
+    var dt = x.created_at ? formatFullDate(x.created_at) : '';
+    return '<div class="item"><div><b>&#128196; '+cleanName+'</b><br><small style="color:#94a3b8">&#128193; '+tag+(dt?' | '+dt:'')+'</small></div><a href="'+x.file_url+'" target="_blank" style="background:#10b981;color:#fff;padding:8px 14px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:700">&#128229; Ochish</a></div>';
+  }).join('') || '<small style="color:#94a3b8">'+(lang==='uz'?'Hali saqlangan hujjat yo\'q. Yuqoridan papka yaratib fayl yuklang.':'Сохраненных документов пока нет.')+'</small>';
+}
+
+function selectFolder(f){ activeFolder = f; renderFolders(); }
+
+function createFolder(){
+  var fn = $('new-folder-name').value.trim();
+  if(!fn) return;
+  if(customFolders.indexOf(fn) === -1) customFolders.push(fn);
+  activeFolder = fn;
+  $('new-folder-name').value = '';
+  renderFolders();
+}
+
+function saveTx(){
+  var actualType = (opMode === 'payment') ? payDir : opMode;
+  var cid_v = parseInt($('op-cont').value);
+  var tot = parseFloat($('op-tot').value) || 0;
+  var itemName = $('op-item-name').value.trim();
+  var qty = parseFloat($('op-qty').value) || 0;
+  var unit = $('op-unit').value.trim() || 'dona';
+  var uCost = parseFloat($('op-unit-cost').value) || 0;
+  var pm = $('op-paymethod').value;
+  var fnote = $('op-firm-note').value.trim();
+
+  if(!cid_v || tot <= 0){ alert(lang==='uz'?'Buyurtmachi/Ta\'minotchini tanlang va summani kiriting!':'Выберите и введите сумму!'); return; }
+  var isD = (actualType === 'debt_in' || actualType === 'debt_out');
+  var paid = 0;
+  var debt = 0;
+
+  if(isD){
+    paid = tot;
+    debt = -tot;
+  } else if(pm === 'Qarzga'){
+    paid = 0;
+    debt = tot;
+  } else {
+    var pVal = $('op-paid').value;
+    paid = (pVal === '') ? tot : (parseFloat(pVal) || 0);
+    debt = tot - paid;
+  }
+
+  var itemPart = '';
+  if(!isD && itemName){
+    itemPart = itemName + (qty > 0 ? ' (' + qty + ' ' + unit + (uCost > 0 ? ' x ' + uCost : '') + ')' : '');
+  }
+  var fullNote = '[' + pm + ' | ' + cname() + '] ' + itemPart + (fnote ? ' — ' + fnote : '');
+
+  sbFetch('transactions', 'POST', {
+    company_id: cid(),
+    user_id: usr.id,
+    contact_id: cid_v,
+    action_type: actualType,
+    quantity: qty || 1,
+    price: uCost || tot,
+    total_amount: tot,
+    paid_amount: paid,
+    debt_amount: debt,
+    note: fullNote
+  }).then(function(){
+    var c = conts.filter(function(x){ return x.id===cid_v; })[0];
+    return sbFetch('contacts?id=eq.'+cid_v, 'PATCH', {balance: Number(c.balance) + debt});
+  }).then(function(){
+    $('op-item-name').value = '';
+    $('op-qty').value = '';
+    $('op-unit').value = '';
+    $('op-unit-cost').value = '';
+    $('op-tot').value = '';
+    $('op-paid').value = '';
+    $('op-firm-note').value = '';
+    alert(lang==='uz'?'Saqlandi!':'Сохранено!');
+    loadAll();
+  });
+}
+
+function addCont(){
+  var nm = $('c-name').value.trim();
+  if(!nm) return;
+  sbFetch('contacts', 'POST', {company_id:cid(), type:$('c-type').value, name:nm, phone:$('c-tel').value.trim(), balance:0})
+    .then(function(){ $('c-name').value=''; $('c-tel').value=''; loadAll(); });
+}
+function addComp(){
+  var nm = $('f-name').value.trim();
+  if(!nm) return;
+  sbFetch('companies', 'POST', {name:nm}).then(function(){ $('f-name').value=''; startApp(); });
+}
+function addUsr(){
+  var ac = [];
+  document.querySelectorAll('.cc:checked').forEach(function(x){ ac.push(+x.value); });
+  sbFetch('users', 'POST', {full_name:$('u-fn').value, login:$('u-lg').value.toLowerCase(), password:$('u-ps').value, role:$('u-rl').value, allowed_companies:ac})
+    .then(function(){ $('u-fn').value=''; $('u-lg').value=''; $('u-ps').value=''; loadAll(); });
+}
+function uploadDoc(){
+  var title = $('doc-title').value.trim();
+  var file = $('doc-file').files[0];
+  if(!title || !file){ alert(lang==='uz'?'Hujjat nomi va faylni tanlang!':'Выберите файл и название!'); return; }
+  var folderName = (activeFolder === 'ALL') ? 'Umumiy' : activeFolder;
+  var fileName = cid()+'_'+Date.now()+'_'+file.name;
+  fetch(SB_URL+'/storage/v1/object/docs/'+fileName, {
+    method: 'POST',
+    headers: { 'apikey': SB_KEY, 'Authorization': 'Bearer ' + SB_KEY },
+    body: file
+  }).then(function(res){
+    if(!res.ok) throw new Error('Upload failed');
+    var publicUrl = SB_URL+'/storage/v1/object/public/docs/'+fileName;
+    var taggedTitle = '[' + folderName + '] ' + title;
+    return sbFetch('company_docs', 'POST', { company_id: cid(), title: taggedTitle, file_url: publicUrl, uploaded_by: usr.full_name });
+  }).then(function(){
+    $('doc-title').value = ''; $('doc-file').value = '';
+    alert(lang==='uz'?'Hujjat saqlandi!':'Документ сохранен!'); loadAll();
+  }).catch(function(e){ alert('Xato: ' + e.message); });
+}
+function exportCSV(){
+  var csv = "Sana,Turi,Kontakt,Tafsilot,Jami,Tolandi,Qarz,Xodim" + String.fromCharCode(10);
+  allTxs.forEach(function(x){
+    csv += x.created_at+','+x.action_type+',"'+(x.contacts?x.contacts.name:'')+'","'+(x.note||'')+'",'+x.total_amount+','+x.paid_amount+','+x.debt_amount+',"'+(x.users?x.users.full_name:'')+'"' + String.fromCharCode(10);
+  });
+  var blob = new Blob([String.fromCharCode(0xFEFF)+csv], { type: 'text/csv;charset=utf-8;' });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Yillik_Daftar_' + $('filter-year').value + '.csv';
+  a.click();
+}
+function showTab(t, btn){
+  ['stat','op','stock','debt','adm'].forEach(function(x){ $('t-'+x).classList.add('hide'); });
+  $('t-'+t).classList.remove('hide');
+  document.querySelectorAll('#nav button').forEach(function(x){ x.classList.remove('act'); });
+  btn.classList.add('act');
+}
+
+var saved = localStorage.getItem('u');
+if(saved){ try { usr = JSON.parse(saved); startApp(); } catch(e){ localStorage.clear(); } }
+</script>
+</body>
+</html>
